@@ -40,7 +40,7 @@ It runs locally, sends no telemetry and needs only the Python standard library. 
 <source media="(prefers-color-scheme: dark) and (min-width: 920px), (prefers-color-scheme: dark) and (min-width: 600px) and (max-width: 768px)" srcset="assets/releases-wide-dark.svg">
 <source media="(prefers-color-scheme: dark)" srcset="assets/releases-narrow-dark.svg">
 <source media="(min-width: 920px), (min-width: 600px) and (max-width: 768px)" srcset="assets/releases-wide-light.svg">
-<img src="assets/releases-narrow-light.svg" width="100%" alt="132 merged pull requests, 19 from 8 other people. 11 releases, latest v0.10.0. The chart shows merged pull requests per day up to 30 Dec 2026. Dependency bots are not counted.">
+<img src="assets/releases-narrow-light.svg" width="100%" alt="133 merged pull requests, 19 from 8 other people. 11 releases, latest v0.10.0. The chart shows merged pull requests per day up to 30 Dec 2026. Dependency bots are not counted.">
 </picture></a></p>
 
 ## Agentic AI Control Plane
@@ -73,8 +73,8 @@ If you have run something like these, [tell me what you found](https://github.co
 <!-- upstream:start -->
 - [NousResearch/hermes-agent#169618](https://github.com/NousResearch/hermes-agent/pull/169618) feat\(plugin-catalog\)\: add TokenScope (merged pull request)
 - [NousResearch/hermes-agent#173067](https://github.com/NousResearch/hermes-agent/pull/173067) fix\(compression\)\: report native manual compaction as a compression aux call (open pull request)
-- [NousResearch/hermes-agent#175103](https://github.com/NousResearch/hermes-agent/issues/175103) docker backend mounts an inherited TERMINAL\_CWD instead of the launch directory, so a nested hermes chat works on the wrong project (open issue)
 - [elara-labs/code-context-engine#172](https://github.com/elara-labs/code-context-engine/issues/172) Hook lock from \#160 records the exiting hook shell's PID \(\$\$\), so the global cap never holds (open issue)
+- [NousResearch/hermes-agent#175103](https://github.com/NousResearch/hermes-agent/issues/175103) docker backend mounts an inherited TERMINAL\_CWD instead of the launch directory, so a nested hermes chat works on the wrong project (open issue)
 <!-- upstream:end -->
 
 [All of my pull requests elsewhere](https://github.com/search?q=author%3Abdaly3412+-user%3Abdaly3412&type=pullrequests)

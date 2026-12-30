@@ -2,7 +2,7 @@
  "as_of": "2026-12-30",
  "tokenscope": {
   "created": "2026-12-01",
-  "merged_total": 132,
+  "merged_total": 133,
   "merged_by_others": 19,
   "other_authors": 8,
   "merged_by_day": {
@@ -87,7 +87,7 @@
     2
    ],
    "2026-12-30": [
-    18,
+    19,
     6
    ]
   },
@@ -140,11 +140,18 @@
  },
  "upstream": [
   {
+   "kind": "pull request",
+   "state": "merged",
+   "number": 169618,
+   "repo": "NousResearch/hermes-agent",
+   "title": "feat(plugin-catalog): add TokenScope"
+  },
+  {
    "kind": "issue",
    "state": "open",
-   "number": 175103,
-   "repo": "NousResearch/hermes-agent",
-   "title": "[Bug]: docker backend mounts an inherited TERMINAL_CWD instead of the launch directory, so a nested `hermes chat` works on the wrong project"
+   "number": 172,
+   "repo": "elara-labs/code-context-engine",
+   "title": "Hook lock from #160 records the exiting hook shell's PID ($$), so the global cap never holds"
   },
   {
    "kind": "pull request",
@@ -156,16 +163,9 @@
   {
    "kind": "issue",
    "state": "open",
-   "number": 172,
-   "repo": "elara-labs/code-context-engine",
-   "title": "Hook lock from #160 records the exiting hook shell's PID ($$), so the global cap never holds"
-  },
-  {
-   "kind": "pull request",
-   "state": "merged",
-   "number": 169618,
+   "number": 175103,
    "repo": "NousResearch/hermes-agent",
-   "title": "feat(plugin-catalog): add TokenScope"
+   "title": "[Bug]: docker backend mounts an inherited TERMINAL_CWD instead of the launch directory, so a nested `hermes chat` works on the wrong project"
   }
  ]
 }
