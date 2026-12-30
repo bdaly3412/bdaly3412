@@ -4,8 +4,6 @@ Text is drawn from the outlines in glyphs.json, so a figure needs no font at vie
 same in every browser and on every platform. The words also go into <title> and <desc>.
 """
 import json
-import re
-from functools import cache
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -16,9 +14,9 @@ EM = 1000
 # Ink and accent are the site's own tokens, in sRGB.
 THEMES = {
     "light": dict(ink="#0c100d", text="#343b36", mute="#5a625c", line="#cdcbc1", rule="#7e847e",
-                  accent="#2d6810", dim="#bebcb1", ground="#ffffff"),
+                  accent="#2d6810"),
     "dark": dict(ink="#e8ede9", text="#b3bdb6", mute="#8d9990", line="#29352d", rule="#5e6e63",
-                 accent="#a6ff6b", dim="#3b4b41", ground="#0d1117"),
+                 accent="#a6ff6b"),
 }
 
 
@@ -68,29 +66,6 @@ class Figure:
         self.body.append(f'<g fill="{self.c.get(fill, fill)}" transform="translate({num(x)} {num(y)}) scale({scale:g})">{uses}</g>')
         return advance * scale
 
-    def page(self, lines, size, leading, selected):
-        """Set lines of mono text, then show some cells in reverse video, the way a terminal shows a selection.
-
-        selected: {fill: [(row, first, last)]} in cells, last exclusive. The text is stored once as words and
-        drawn twice: dim everywhere, then in the ground colour inside the selection.
-        """
-        cell, words, rows = size * 0.6, {}, []
-        for r, line in enumerate(lines):
-            for m in re.finditer(r"\S+", line):
-                ref = words.setdefault(m[0], f"w{len(words)}")
-                rows.append(f'<use href="#{ref}" x="{m.start() * 600}" y="{round((r + 0.78) * leading * EM / size)}"/>')
-        for word, ref in words.items():
-            self.defs.append(f'<g id="{ref}">' + "".join(
-                f'<use href="#{self._use("medium", ch)}" x="{i * 600}"/>' for i, ch in enumerate(word)) + "</g>")
-        self.defs.append(f'<g id="page" transform="scale({size / EM:g})">{"".join(rows)}</g>')
-        shapes = {fill: "".join(f"M{num(a * cell)} {num(r * leading)}H{num(b * cell)}V{num((r + 1) * leading)}H{num(a * cell)}Z"
-                                for r, a, b in runs) for fill, runs in selected.items()}
-        self.defs.append(f'<clipPath id="sel"><path d="{"".join(shapes.values())}"/></clipPath>')
-        self.body.append(f'<use href="#page" fill="{self.c["dim"]}"/>')
-        for fill, path in shapes.items():
-            self.body.append(f'<path fill="{self.c[fill]}" stroke="{self.c[fill]}" stroke-width=".3" d="{path}"/>')
-        self.body.append(f'<g clip-path="url(#sel)" opacity=".75"><use href="#page" fill="{self.c["ground"]}"/></g>')
-
     def line(self, x1, y1, x2, y2, stroke="line", w=1, dash=None):
         extra = f' stroke-dasharray="{dash}"' if dash else ""
         self.body.append(f'<path d="M{num(x1)} {num(y1)}L{num(x2)} {num(y2)}" stroke="{self.c.get(stroke, stroke)}" stroke-width="{num(w)}"{extra}/>')
@@ -107,46 +82,3 @@ class Figure:
         return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {num(self.w)} {num(self.h)}" width="{num(self.w)}" height="{num(self.h)}" role="img" aria-labelledby="t d">'
                 f'<title id="t">{escape(self.title)}</title><desc id="d">{escape(self.desc)}</desc>'
                 f"<defs>{defs}{''.join(self.defs)}</defs>\n" + "\n".join(self.body) + "\n</svg>\n")
-
-
-# Rasterising: used to set large letters out of small ones.
-
-@cache
-def segments(face, char, steps=6):
-    """Outline of a glyph as straight segments."""
-    out, start, here = [], None, None
-    for op, args in re.findall(r"([MLQCZ])([^MLQCZ]*)", FACES[face]["glyphs"][char][1]):
-        v = [float(n) for n in args.split()]
-        if op == "M":
-            start = here = (v[0], v[1])
-        elif op == "Z":
-            out.append((here, start))
-        else:
-            pts = [here] + list(zip(v[::2], v[1::2]))
-            n = 1 if op == "L" else steps
-            for i in range(1, n + 1):
-                layer = pts
-                while len(layer) > 1:
-                    layer = [((1 - i / n) * a[0] + i / n * b[0], (1 - i / n) * a[1] + i / n * b[1]) for a, b in zip(layer, layer[1:])]
-                out.append((here, layer[0]))
-                here = layer[0]
-    return out
-
-
-def sample(shape, xs, ys):
-    """Which points of a grid are inside a shape (nonzero winding). shape: segments; returns rows of 0/1."""
-    rows = []
-    for y in ys:
-        hits = []
-        for (x1, y1), (x2, y2) in shape:
-            if (y1 <= y) != (y2 <= y):
-                hits.append((x1 + (y - y1) * (x2 - x1) / (y2 - y1), 1 if y2 > y1 else -1))
-        hits.sort()
-        row, wind, k = [], 0, 0
-        for x in xs:
-            while k < len(hits) and hits[k][0] <= x:
-                wind += hits[k][1]
-                k += 1
-            row.append(1 if wind else 0)
-        rows.append(row)
-    return rows

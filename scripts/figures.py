@@ -1,62 +1,100 @@
-"""The four figures. Each has a wide layout (GitHub's 846px column) and a narrow one (phones, small tablets)."""
-import textwrap
-from datetime import date, timedelta
+"""The figures. Each has a wide layout (GitHub's 846px column) and a narrow one (phones, small tablets).
+
+Show, do not explain: a figure is read by its shapes first, and its words are short labels.
+"""
+from datetime import date
 from math import ceil, floor
 
-from draw import EM, Figure, layout, sample, segments, width
+from draw import Figure, width
 
 WIDE, NARROW = 846, 320
 
-# The page the name is selected from. Every line is a rule TokenScope or the control plane is built on.
-RULES = (
-    "a cheaper run that fails the task is not an improvement. unknown is not zero: a missing token count is stored as unknown. "
-    "missing data counts against the claim. estimates stay separate from measurements. association is not proof: a before-and-after "
-    "comparison shows what moved, not why. record the intent before the request leaves. after a crash, check what survived before "
-    "acting again. a timeout is not a failure, and a lost reply is not a lost write. if the outcome cannot be proved, stop and say so. "
-    "never resend a request that may already have taken effect. count every attempt, failed ones included, and divide by the work that "
-    "passed. state the scope in the same sentence as the number. with ten outcomes a side, a large saving can still be noise. declare "
-    "the margin first, then run the test. publish the result that says nothing changed. "
-)
+
+def figure(narrow, h, theme, title, desc):
+    return Figure(NARROW if narrow else WIDE, h, theme, title, desc)
+
+
+def tick(fig, x, y, s, stroke, w=3):
+    fig.line(x, y + s * 0.55, x + s * 0.36, y + s * 0.9, stroke, w)
+    fig.line(x + s * 0.30, y + s * 0.9, x + s, y + s * 0.15, stroke, w)
+
+
+def cross(fig, x, y, s, stroke, w=3):
+    fig.line(x, y, x + s, y + s, stroke, w)
+    fig.line(x, y + s, x + s, y, stroke, w)
+
+
+def arrow(fig, x1, y1, x2, y2):
+    """Horizontal or downward."""
+    fig.line(x1, y1, x2, y2, "rule", 2)
+    for side in (-6, 6):
+        if y1 == y2:
+            fig.line(x2 - 6, y2 + side, x2 + 1, y2, "rule", 2)
+        else:
+            fig.line(x2 + side, y2 - 6, x2, y2 + 1, "rule", 2)
 
 
 def masthead(theme, narrow):
-    lines = ["Benjamin", "Baker."] if narrow else ["Benjamin Baker."]
-    w, size, leading, rows = (NARROW, 4.2, 4.9, 36) if narrow else (WIDE, 6.5, 7.5, 24)
-    fig = Figure(w, rows * leading, theme, "Benjamin Baker",
-                 "The name Benjamin Baker shown as selected text on a page of engineering rules. "
-                 "The page begins: a cheaper run that fails the task is not an improvement. Unknown is not zero.")
-    cell, cols, tracking = size * 0.6, int(w / (size * 0.6)), -22
-    longest = max(lines, key=lambda t: width(t, 1, "display", tracking))
-    big = w / (width(longest, 1, "display", tracking) - 0.05)
-    first = big * (0.79 if narrow else 0.86) + leading * (0 if narrow else 1.5)
-    left, step = -big * 0.045, big * 0.80
-
-    shape, stop = [], None
+    tag = ("I measure what AI agents", "cost per successful task.") if narrow else ("I measure what AI agents cost per successful task.",)
+    lines = ("Benjamin", "Baker") if narrow else ("Benjamin Baker",)
+    w = NARROW if narrow else WIDE
+    tracking = -12
+    # The full stop is a square, sized with the type.
+    size = (w - 8) / (max(width(t, 1, "display", tracking) for t in lines) + (0 if narrow else 0.2))
+    step, first = size * 0.86, size * 0.80
+    last = first + step * (len(lines) - 1)
+    fig = figure(narrow, round(last + size * 0.22 + 26 * len(tag) + 14), theme, "Benjamin Baker",
+                 "Benjamin Baker. I measure what AI agents cost per successful task.")
     for i, line in enumerate(lines):
-        for char, gx in layout(line, "display", tracking)[0]:
-            def place(p, gx=gx, i=i):
-                return left + (p[0] + gx) * big / EM, first + i * step + p[1] * big / EM
-            outline = [(place(a), place(b)) for a, b in segments("display", char)]
-            shape += outline
-            if char == ".":
-                stop = outline
-    nx, ny = 3, 5  # samples per cell; a cell is selected when more than half of them fall inside a letter
-    xs = [(i + 0.5) * cell / nx for i in range(cols * nx)]
-    ys = [(i + 0.5) * leading / ny for i in range(rows * ny)]
-    inside = sample(shape, xs, ys)
-    dot = min(min(a[0], b[0]) for a, b in stop) - cell, min(min(a[1], b[1]) for a, b in stop) - leading
-    selected = {"ink": [], "accent": []}
-    for r in range(rows):
-        start = None
-        for c in range(cols + 1):
-            on = c < cols and 2 * sum(inside[r * ny + j][c * nx + i] for j in range(ny) for i in range(nx)) > nx * ny
-            if on and start is None:
-                start = c
-            elif not on and start is not None:
-                fill = "accent" if start * cell > dot[0] and r * leading > dot[1] else "ink"
-                selected[fill].append((r, start, c))
-                start = None
-    fig.page(textwrap.wrap(RULES * 12, cols)[:rows], size, leading, selected)
+        used = fig.text(0, first + i * step, line, size, "display", "ink", tracking=tracking)
+    dot = size * 0.15
+    fig.rect(used + size * 0.04, last - dot, dot, dot, fill="accent")
+    for i, line in enumerate(tag):
+        fig.text(1, last + size * 0.22 + 24 + i * 26, line, 20 if narrow else 23, "sans", "text")
+    return fig
+
+
+def flow(theme, narrow):
+    """What TokenScope does, in three pictures."""
+    fig = figure(narrow, 372 if narrow else 196, theme, "What TokenScope does",
+                 "TokenScope reads Claude Code, Codex and Hermes Agent sessions on your own machine. First it shows where the context "
+                 "goes, then it ranks what to change, then it helps you check the change against tasks that passed. No telemetry.")
+    steps = (("See", "where context goes"), ("Change", "the biggest waste first"), ("Check", "tasks still pass"))
+
+    def icon(i, x, y):
+        if i == 0:  # one bar, split
+            at = x
+            for part, fill in ((34, "ink"), (20, "rule"), (10, "accent")):
+                fig.rect(at, y + 20, part, 24, fill=fill)
+                at += part + 2
+        elif i == 1:  # ranked list
+            for k, (long, fill) in enumerate(((66, "accent"), (44, "ink"), (26, "ink"))):
+                fig.rect(x, y + 10 + k * 17, long, 11, fill=fill)
+        else:
+            tick(fig, x + 6, y + 8, 48, "accent", 8)
+
+    for i, (verb, what) in enumerate(steps):
+        if narrow:
+            y = i * 104
+            fig.rect(0, y, fig.w, 80, stroke="line", sw=1.5)
+            icon(i, 18, y + 8)
+            fig.text(108, y + 38, verb, 27, "display", "ink")
+            fig.text(108, y + 62, what, 14, "sans", "text")
+            if i:
+                arrow(fig, fig.w / 2, y - 22, fig.w / 2, y - 3)
+        else:
+            x = i * 298
+            fig.rect(x, 0, 250, 160, stroke="line", sw=1.5)
+            icon(i, x + 22, 20)
+            fig.text(x + 22, 115, verb, 32, "display", "ink")
+            fig.text(x + 22, 142, what, 15, "sans", "text")
+            if i:
+                arrow(fig, x - 42, 80, x - 8, 80)
+    fig.text(0, fig.h - (30 if narrow else 6), "Claude Code · Codex · Hermes Agent", 13, fill="mute")
+    if not narrow:
+        fig.text(fig.w, fig.h - 6, "runs on your machine, no telemetry", 13, fill="mute", anchor="end")
+    else:
+        fig.text(0, fig.h - 6, "runs on your machine, no telemetry", 13, fill="mute")
     return fig
 
 
@@ -67,127 +105,93 @@ DIFF, LOW, HIGH = -226_069.0, -1_067_232.8, 362_299.5
 
 
 VERDICT = (
-    "TokenScope compares one change on its synthetic demo. Before: 7 of 10 tasks passed, at 1,202,222 weighted units per successful "
+    "19% cheaper? Not proven. TokenScope compares one change on its synthetic demo. Before: 7 of 10 tasks passed, at 1,202,222 weighted units per successful "
     "task. After: 8 of 10 passed, at 976,153, which looks 19% cheaper. The 90% interval for the difference runs from 1.07 million "
-    "units cheaper to 0.36 million dearer, so it includes no change. Cost per successful task: unclear. Verdict: no detectable change."
+    "units cheaper to 0.36 million dearer, so it includes no change and could be luck. Verdict: no detectable change."
 )
 
 
 def verdict(theme, narrow):
-    fig = Figure(NARROW if narrow else WIDE, 424 if narrow else 356, theme, "19% cheaper. Not proven.",
-                 VERDICT)
+    fig = figure(narrow, 392 if narrow else 290, theme, "19% cheaper? Not proven.", VERDICT)
     w = fig.w
+    rows = (("before", BEFORE, "rule"), ("after", AFTER, "ink"))
+    top = BEFORE[2]
+    if not narrow:
+        fig.text(100, 16, "tasks passed", 14, "sans", "mute")
+        fig.text(420, 16, "cost of each passed task", 14, "sans", "mute")
+    for i, (label, (passed, total, cost), fill) in enumerate(rows):
+        shown = f"{cost / 1e6:.2f}M" if cost >= 1e6 else f"{floor(cost / 1e3 + 0.5)}k"
+        if narrow:
+            y = i * 108
+            fig.text(0, y + 18, label, 18, "medium", "ink")
+            fig.text(w, y + 18, f"{passed} of {total} passed", 14, "sans", "text", "end")
+            for k in range(total):
+                x = k * 32.4
+                if k < passed:
+                    fig.rect(x, y + 30, 27, 27, fill="ink")
+                else:
+                    fig.rect(x, y + 30, 27, 27, stroke="rule", sw=1.5)
+                    cross(fig, x + 8, y + 38, 11, "rule", 2)
+            long = 230 * cost / top
+            fig.rect(0, y + 66, long, 18, fill=fill)
+            fig.text(long + 10, y + 81, shown, 18, "medium", "ink")
+        else:
+            y = 34 + i * 56
+            fig.text(0, y + 24, label, 20, "medium", "ink")
+            for k in range(total):
+                x = 100 + k * 28
+                if k < passed:
+                    fig.rect(x, y + 5, 24, 24, fill="ink")
+                else:
+                    fig.rect(x, y + 5, 24, 24, stroke="rule", sw=1.5)
+                    cross(fig, x + 7, y + 12, 10, "rule", 2)
+            long = 320 * cost / top
+            fig.rect(420, y + 5, long, 24, fill=fill)
+            fig.text(420 + long + 12, y + 24, shown, 20, "medium", "ink")
+    base = 222 if narrow else 160
+    fig.line(0, base, w, base, "line", 1.5)
+    size = w / width("19% cheaper?", 1, "display", -12) if narrow else 76
     if narrow:
-        fig.text(0, 20, "tokenscope, synthetic demo", 12, fill="mute")
-        size = w / width("19% cheaper.", 1, "display", -18)
-        for i, (words, fill) in enumerate((("19% cheaper.", "mute"), ("Not proven.", "ink"))):
-            fig.text(-2, 82 + i * size * 0.92, words, size, "display", fill, tracking=-18)
-        y = 184
-        for label, (passed, total, cost) in (("before", BEFORE), ("after", AFTER)):
-            fig.text(0, y, label, 13, fill="mute")
-            for i in range(total):
-                fig.rect(64 + i * 14, y - 10, 11, 11, **({"fill": "ink"} if i < passed else {"stroke": "rule"}))
-            fig.text(w, y, f"{floor(cost + 0.5):,}", 13, "medium", "ink", "end")
-            y += 24
-        fig.text(0, y + 1, "tasks passed", 12, fill="mute")
-        fig.text(w, y + 1, "units per successful task", 12, fill="mute", anchor="end")
-        axis, top = (0, w), 302
+        fig.text(-2, base + 58, "19% cheaper?", size, "display", "mute", tracking=-12)
+        fig.text(-2, base + 58 + size * 0.95, "Not proven.", size, "display", "accent", tracking=-12)
+        fig.text(0, fig.h - 26, "Ten tasks each could be luck.", 15, "sans", "text")
+        fig.text(0, fig.h - 6, "synthetic demo, weighted units, not money", 12, fill="mute")
     else:
-        fig.text(0, 25, "tokenscope experiment report", 13, fill="mute")
-        fig.text(w, 25, "synthetic demo, ten outcomes a side", 13, fill="mute", anchor="end")
-        size = 74
-        used = fig.text(-3, 98, "19% cheaper. ", size, "display", "mute", tracking=-18)
-        fig.text(-3 + used, 98, "Not proven.", size, "display", "ink", tracking=-18)
-        x0, y = 212, 146
-        for label, (passed, total, cost) in (("before", BEFORE), ("after", AFTER)):
-            fig.text(0, y, label, 14, fill="mute")
-            for i in range(total):
-                fig.rect(x0 + i * 17, y - 11, 13, 13, **({"fill": "ink"} if i < passed else {"stroke": "rule"}))
-            fig.text(x0 + 186, y, f"{passed} of {total} passed", 14, fill="text")
-            used = fig.text(w, y, " units per successful task", 14, fill="mute", anchor="end")
-            fig.text(w - used, y, f"{floor(cost + 0.5):,}", 14, "medium", "ink", "end")
-            y += 26
-        fig.text(0, 236, "difference", 14, fill="mute")
-        fig.text(0, 255, "90% interval", 14, fill="mute")
-        axis, top = (x0, w), 232
-
-    # Interval: one scale, the zero line drawn through it.
-    lo, hi = -1_200_000, 480_000
-    def at(v):
-        return axis[0] + (v - lo) / (hi - lo) * (axis[1] - axis[0])
-    if narrow:
-        fig.text(0, top - 46, "difference, 90% interval", 12, fill="mute")
-    fig.line(axis[0], top, axis[1], top, "line")
-    fig.rect(at(LOW), top - 4, at(HIGH) - at(LOW), 8, fill="rule")
-    fig.rect(at(DIFF) - 3, top - 11, 6, 22, fill="ink")
-    fig.rect(at(0) - 1, top - 18, 2, 31, fill="accent")
-    small = 12 if narrow else 13
-    fig.text(at(LOW), top + 28, "1.07M cheaper", small, fill="text")
-    fig.text(axis[1], top + 28, "0.36M dearer", small, fill="text", anchor="end")
-    fig.text(at(0), top - 25, "no change", small, "medium", "accent", "middle")
-
-    base = fig.h - 1
-    fig.line(0, base - (74 if narrow else 48), w, base - (74 if narrow else 48), "line")
-    if narrow:
-        fig.text(0, base - 46, "no detectable change", 19, "medium", "ink")
-        fig.text(0, base - 22, "cost per successful task: unclear", 12, fill="text")
-    else:
-        fig.text(0, base - 14, "verdict", 14, fill="mute")
-        fig.text(x0, base - 13, "no detectable change", 20, "medium", "ink")
-        fig.text(w, base - 14, "cost per successful task: unclear", 14, fill="text", anchor="end")
+        used = fig.text(-3, base + 82, "19% cheaper? ", size, "display", "mute", tracking=-12)
+        fig.text(-3 + used, base + 82, "Not proven.", size, "display", "accent", tracking=-12)
+        fig.text(0, fig.h - 6, "Ten tasks each is too few to rule out luck.", 16, "sans", "text")
+        fig.text(w, fig.h - 6, "synthetic demo, weighted units, not money", 13, fill="mute", anchor="end")
     return fig
 
 
-def recovery(theme, narrow):
-    fig = Figure(NARROW if narrow else WIDE, 290 if narrow else 186, theme, "What happens when the reply never comes back",
-                 "The control plane saves its intent, then sends the request once. The reply is lost and the worker dies. After a restart "
-                 "it checks, without writing, whether the write landed. If it finds proof it saves the result and carries on. If not, it stops "
-                 "and reports the outcome as unknown. It never sends the request again.")
-    w = fig.w
-    steps = ("save the intent", "send once", "reply lost", "restart", "did the write land?")
-    ends = (("proof found", "save the result, carry on", "accent"), ("no proof", "stop: outcome unknown", "ink"))
-    if narrow:
-        y = 34
-        for i, step in enumerate(steps):
-            lost = step == "reply lost"
-            if i:
-                fig.line(5.5, y - 24, 5.5, y - 11, "rule", dash="2 3" if i in (2, 3) else None)
-            if lost:
-                fig.line(0, y - 10, 11, y + 1, "ink", 1.6)
-                fig.line(0, y + 1, 11, y - 10, "ink", 1.6)
-            else:
-                fig.rect(0, y - 10, 11, 11, fill="ink")
-            fig.text(24, y, step, 14, "medium" if lost else "mono", "ink")
-            y += 30
-        y += 8
-        for label, result, fill in ends:
-            fig.line(0, y - 20, w, y - 20, "line")
-            fig.text(0, y, label, 13, fill="mute")
-            fig.text(w, y, result, 13, "medium", fill, "end")
-            y += 36
-        fig.line(0, y - 20, w, y - 20, "line")
-        fig.text(0, y, "It never sends the request again.", 13, fill="text")
-        return fig
-    xs, y = (0, 158, 270, 384, 480), 44
-    for i, (x, step) in enumerate(zip(xs, steps)):
-        lost = step == "reply lost"
-        if i:
-            fig.line(xs[i - 1] + 18, y - 5, x - 6, y - 5, "rule", dash="2 4" if i in (2, 3) else None)
-        if lost:
-            fig.line(x, y - 11, x + 12, y + 1, "ink", 1.8)
-            fig.line(x, y + 1, x + 12, y - 11, "ink", 1.8)
+def measured(theme, narrow):
+    """Three results, each drawn, each with its scope under it."""
+    fig = figure(narrow, 516 if narrow else 170, theme, "TokenScope, measured",
+                 "TokenScope captured 2,214 of 2,214 successful main calls in closed sessions over three days of my own Hermes use, "
+                 "checked against Hermes records. Median run latency changed by +0.28% (95% interval -0.30% to +1.57%) in 240 paired "
+                 "trials on a local synthetic fixture and an idle host. Costing by session and profile matched 12 of 12 runs, against 5 "
+                 "of 12 by time window, in one pilot of four tasks; the better method is not yet released.")
+    tiles = (("2,214 / 2,214", "calls captured", ("3 days of my own use,", "checked against Hermes")),
+             ("+0.28%", "change in run time", ("95% range −0.30 to +1.57%", "240 paired local test runs")),
+             ("12 / 12", "run costs matched", ("old method: 5 / 12", "4-task pilot, unreleased")))
+    for i, (big, label, scope) in enumerate(tiles):
+        x, y, w = (0, i * 176, NARROW) if narrow else (i * 290, 0, 266)
+        fig.line(x, y + 1, x + w, y + 1, "ink", 2)
+        fig.text(x, y + 52, big, 44, "display", "ink", tracking=-6)
+        fig.text(x, y + 78, label, 16, "sans", "ink")
+        if i == 0:
+            fig.rect(x, y + 94, w, 22, fill="accent")
+        elif i == 1:
+            for k, (name, share, fill) in enumerate((("off", 1, "rule"), ("on", 1.0028, "accent"))):
+                fig.text(x, y + 102 + k * 18, name, 12, fill="mute")
+                fig.rect(x + 30, y + 92 + k * 18, (w - 32) * share, 12, fill=fill)
         else:
-            fig.rect(x, y - 11, 12, 12, fill="ink")
-        fig.text(x, y + 24, step, 14, "medium" if lost else "mono", "ink")
-    trunk, y = xs[-1] + 6, 115
-    fig.line(trunk, 80, trunk, y + 36, "rule")
-    for label, result, fill in ends:
-        fig.line(trunk, y - 5, trunk + 22, y - 5, "rule")
-        fig.text(trunk + 32, y, label, 14, fill="mute")
-        fig.text(w, y, result, 14, "medium", fill, "end")
-        y += 41
-    for i, line in enumerate(("A timeout does not say whether the", "write happened. So the worker looks,", "and never sends it again.")):
-        fig.text(0, 115 + i * 27, line, 20, "sans", "text")
+            for k, (got, fill) in enumerate(((12, "accent"), (5, "rule"))):
+                for n in range(12):
+                    cell = x + n * 22, y + 92 + k * 18, 18, 12
+                    fig.rect(*cell, **({"fill": fill} if n < got else {"stroke": "line", "sw": 1.5}))
+        for k, line in enumerate(scope):
+            fig.text(x, y + 142 + k * 18, line, 13, "sans", "mute")
     return fig
 
 
@@ -200,72 +204,130 @@ def long_date(day):
 
 
 def releases(theme, narrow, stats):
-    """One mark per merged pull request. Days before the repository existed are left out, not drawn as zero."""
+    """One square per merged pull request, those from other people in green."""
     ts, end = stats["tokenscope"], date.fromisoformat(stats["as_of"])
-    days = 28 if narrow else 42
-    window = [end - timedelta(days=days - 1 - i) for i in range(days)]
-    born = date.fromisoformat(ts["created"])
-    counts = {date.fromisoformat(d): v for d, v in ts["merged_by_day"].items()}
-    tags = [date.fromisoformat(r["date"]) for r in ts["releases"]]
+    total, others, tags = ts["merged_total"], ts["merged_by_others"], ts["releases"]
     people = f"from {plural(ts['other_authors'], 'other person', 'other people')}"
-    latest = f"latest {ts['releases'][0]['tag']}" if tags else "none yet"
-    peak = max(sum(counts.get(d, (0, 0))) for d in window)
-    unit = max(1, ceil(peak / 24))  # merges per mark: 1 until a day passes 24
-    mark, head = 6, 128 if narrow else 24
-    base = head + 24 * mark
-    fig = Figure(NARROW if narrow else WIDE, base + (112 if narrow else 98), theme, "TokenScope: merged pull requests and releases",
-                 f"{plural(ts['merged_total'], 'merged pull request')}, {ts['merged_by_others']:,} {people}. "
-                 f"{plural(len(tags), 'release')}, {latest}. The chart shows merged pull requests per day "
-                 f"up to {long_date(end)}. Dependency bots are not counted.")
-    w = fig.w
-    fig.line(0, 0.5, w, 0.5, "ink")
-    facts = ((ts["merged_total"], "pull requests merged", "ink"), (ts["merged_by_others"], people, "accent"),
-             (len(tags), f"releases, {latest}" if narrow else "releases", "ink"))
+    latest = f"latest {tags[0]['tag']}" if tags else "none yet"
+    cols, pitch, most = (16, 20, 14) if narrow else (22, 23, 9)
+    unit = max(1, ceil(total / (cols * most)))  # pull requests per square
+    marks = ceil(total / unit)
+    green = min(marks, ceil(others / unit))
+    cols = max(range(cols, cols - 4, -1), key=lambda c: (marks % c or c) / c)
+    grid = ceil(marks / cols) * pitch
+    x0, y0 = (0, 172) if narrow else (340, 4)
+    fig = figure(narrow, y0 + max(grid, 0 if narrow else 184) + 30, theme, "TokenScope: merged pull requests and releases",
+                 f"{plural(total, 'merged pull request')}, {others:,} {people}. {plural(len(tags), 'release')}, {latest}. "
+                 f"One square per {'merged pull request' if unit == 1 else f'{unit} merged pull requests'}, up to {long_date(end)}. "
+                 "Dependency bots are not counted.")
+    facts = ((total, "pull requests merged", "ink"), (others, people, "accent"), (len(tags), f"releases, {latest}", "ink"))
     for i, (value, label, fill) in enumerate(facts):
-        if narrow:
-            fig.text(0, 34 + i * 28, f"{value:,}", 21, "medium", fill)
-            fig.text(58, 33 + i * 28, label, 13, fill="text")
-        else:
-            fig.text(0, 42 + i * 58, f"{value:,}", 28, "medium", fill)
-            fig.text(0, 61 + i * 58, label, 13, fill="text")
-    if not narrow:
-        fig.text(0, 194, latest, 13, fill="mute")
+        y = 44 + i * (54 if narrow else 66)
+        fig.text(0, y, f"{value:,}", 44 if narrow else 52, "display", fill)
+        fig.text(108 if narrow else 132, y - 6, label, 14 if narrow else 16, "sans", "text")
+    for n in range(marks):
+        fig.rect(x0 + n % cols * pitch, y0 + n // cols * pitch, pitch - 4, pitch - 4, fill="accent" if n >= marks - green else "ink")
+    key = "1 square = 1 merge" if unit == 1 else f"1 square = {unit} merges"
+    fig.text(x0, fig.h - 6, f"{key} · to {long_date(end)}", 13, fill="mute")
+    return fig
 
-    x0 = 0 if narrow else 212
-    pitch = (w - x0 + 3) / days
-    bar = pitch - 3
-    for i, day in enumerate(window):
-        if day < born:
-            continue
-        x = x0 + i * pitch
-        mine, others = (ceil(n / unit) for n in counts.get(day, (0, 0)))
-        fig.line(x, base + 0.5, x + bar, base + 0.5, "rule")
-        for k in range(mine + others):
-            fig.rect(x, base - 2 - (k + 1) * mark + 1.5, bar, mark - 1.5, fill="ink" if k < mine else "accent")
-        for k in range(tags.count(day)):
-            fig.rect(x, base + 6 + k * 5, bar, 2.5, fill="rule")
-        if day.weekday() == 0 and x < w - 44 and (not narrow or (end - day).days // 7 % 2):
-            fig.text(x, base + 48, f"{day.day} {day:%b}", 12, fill="mute")
-    blank = (born - window[0]).days * pitch
-    if blank > 150:
-        fig.text(x0, base + 1, "no repository yet", 13, fill="mute")
-    key = "one mark per merge" if unit == 1 else f"one mark per {unit} merges"
-    period = f"{days} days to {long_date(end)}, public GitHub data"
+
+def recovery(theme, narrow):
+    fig = figure(narrow, 636 if narrow else 274, theme, "A lost reply is never sent twice",
+                 "The control plane saves its intent, then sends the request once. The reply is lost. It checks, without writing, "
+                 "whether the write landed. If it finds proof it carries on. If not, it stops and reports the outcome as unknown. "
+                 "It never sends the request again. In a local pilot all 6 scenarios passed. With resending on recovery added as a "
+                 "deliberate bug, only 1 of 6 passed. One worker and one write operation; not an exactly-once guarantee.")
+    steps = ("save intent", "send once", "reply lost", "check")
+
+    def icon(i, x, y):  # in a 40px square
+        if i == 0:
+            fig.rect(x + 7, y + 3, 26, 34, stroke="ink", sw=2.5)
+            for k in range(3):
+                fig.line(x + 13, y + 13 + k * 7, x + 27, y + 13 + k * 7, "ink", 2)
+        elif i == 1:
+            arrow(fig, x + 4, y + 20, x + 34, y + 20)
+            fig.rect(x + 2, y + 14, 12, 12, fill="ink")
+        elif i == 2:
+            cross(fig, x + 8, y + 8, 24, "ink", 5)
+        else:  # a lens
+            fig.rect(x + 4, y + 4, 24, 24, stroke="ink", sw=3.5)
+            fig.line(x + 27, y + 27, x + 37, y + 37, "ink", 5)
+
+    for i, step in enumerate(steps):
+        x, y = (64, i * 86) if narrow else (i * 160, 0)
+        bw, bh = (192, 64) if narrow else (124, 112)
+        fig.rect(x, y, bw, bh, stroke="ink" if i == 2 else "line", sw=1.5)
+        if narrow:
+            icon(i, x + 16, y + 12)
+            fig.text(x + 72, y + 38, step, 15, "medium", "ink")
+            if i:
+                arrow(fig, fig.w / 2, y - 20, fig.w / 2, y - 3)
+        else:
+            icon(i, x + 42, y + 22)
+            fig.text(x + 62, y + 92, step, 15, "medium", "ink", "middle")
+            if i:
+                arrow(fig, x - 32, 56, x - 6, 56)
+    ends = (("found", "carry on", "accent"), ("not found", "stop: unknown", "ink"))
+    for i, (when, then, fill) in enumerate(ends):
+        x, y, bw, bh = (i * 164, 368, 156, 86) if narrow else (660, i * 60, 186, 52)
+        fig.rect(x, y, bw, bh, stroke=fill, sw=2)
+        if i:
+            fig.rect(x + 14, y + bh / 2 - 9, 18, 18, fill=fill)
+        else:
+            tick(fig, x + 12, y + bh / 2 - 12, 22, fill, 4)
+        fig.text(x + 44, y + bh / 2 - 4, when, 13, fill="mute")
+        fig.text(x + 44, y + bh / 2 + 15, then, 13 if narrow else 15, "medium", fill)
     if narrow:
-        fig.text(0, base + 74, f"{key}, green from others", 12, fill="mute")
-        fig.text(0, base + 91, "releases below the line", 12, fill="mute")
-        fig.text(0, base + 108, period, 12, fill="mute")
+        fig.line(78, 342, 242, 342, "rule", 2)
+        fig.line(160, 322, 160, 342, "rule", 2)
+        for x in (78, 242):
+            arrow(fig, x, 342, x, 365)
     else:
-        fig.text(x0, base + 74, f"{key}, green from other people, releases below the line", 13, fill="mute")
-        fig.text(x0, base + 93, period, 13, fill="mute")
+        fig.line(610, 56, 632, 56, "rule", 2)
+        fig.line(632, 26, 632, 86, "rule", 2)
+        for y in (26, 86):
+            arrow(fig, 632, y, 654, y)
+
+    base = 486 if narrow else 152
+    fig.line(0, base, fig.w, base, "line", 1.5)
+    size = 34 if narrow else 58
+    fig.text(0, base + (48 if narrow else 74), "Never sent twice.", size, "display", "ink", tracking=-8)
+    x0, y = (0, base + 72) if narrow else (460, base + 32)
+    for label, passed, fill in (("as built", 6, "accent"), ("resend bug added", 1, "rule")):
+        fig.text(x0, y + 15, label, 14, "sans", "text")
+        for n in range(6):
+            fig.rect(x0 + 124 + n * 22, y + 2, 17, 17, **({"fill": fill} if n < passed else {"stroke": "line", "sw": 1.5}))
+        fig.text(x0 + 266, y + 15, f"{passed}/6", 14, "medium", "ink")
+        y += 30
+    fig.text(0, fig.h - 6, "local pilot: 1 worker, 1 write type. Not exactly-once.", 13 if narrow else 14, "sans", "mute")
+    return fig
+
+
+def bookings(theme, narrow):
+    fig = figure(narrow, 250 if narrow else 150, theme, "100 attempts, 1 booking",
+                 "Bayframe, a garage booking platform: in a local test, 100 concurrent attempts on one slot gave one booking. "
+                 "PostgreSQL refuses the double booking. It is not in production and the source is private.")
+    cols, pitch = (20, 16) if narrow else (25, 20)
+    for n in range(100):
+        fig.rect(n % cols * pitch, 4 + n // cols * pitch, pitch - 6, pitch - 6, fill="accent" if n == 0 else "rule")
+    if narrow:
+        arrow(fig, fig.w / 2, 90, fig.w / 2, 116)
+        fig.text(fig.w / 2, 172, "1 booking", 52, "display", "accent", "middle")
+        fig.text(fig.w / 2, 202, "100 attempts at once, one slot", 15, "sans", "text", "middle")
+    else:
+        arrow(fig, 520, 44, 576, 44)
+        fig.text(600, 62, "1 booking", 58, "display", "accent")
+        fig.text(0, 112, "100 attempts at once on one slot", 16, "sans", "text")
+    fig.text(0, fig.h - 6, "local test, not in production" if narrow else "local test · not in production · private source", 13, fill="mute")
     return fig
 
 
 def all_figures(stats):
     """{file name: svg}"""
     out = {}
-    for name, make in (("masthead", masthead), ("verdict", verdict), ("recovery", recovery),
-                       ("releases", lambda t, n: releases(t, n, stats))):
+    for name, make in (("masthead", masthead), ("flow", flow), ("verdict", verdict), ("measured", measured),
+                       ("releases", lambda t, n: releases(t, n, stats)), ("recovery", recovery), ("bookings", bookings)):
         for theme in ("light", "dark"):
             for narrow in (False, True):
                 out[f"{name}-{'narrow' if narrow else 'wide'}-{theme}.svg"] = make(theme, narrow).svg()

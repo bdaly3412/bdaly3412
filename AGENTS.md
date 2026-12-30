@@ -6,9 +6,9 @@ The repository GitHub shows as Benjamin Baker's profile. What leaves it is `READ
 
 | Path | What it holds |
 |---|---|
-| `README.md` | The profile. Written by hand, except the text between the `upstream` markers and the release chart's alt text |
+| `README.md` | The profile. Written by hand, except the text between the `upstream` markers and the release figure's alt text |
 | `data/stats.json` | Snapshot of public GitHub data. Generated |
-| `assets/` | Sixteen SVGs: four figures, wide and narrow, light and dark. Generated |
+| `assets/` | 28 SVGs: seven figures, wide and narrow, light and dark. Generated |
 | `scripts/stats.py` | GitHub to snapshot |
 | `scripts/figures.py` | Snapshot to figures. `draw.py` holds colours, type and SVG primitives |
 | `scripts/glyphs.json` | Letter outlines, so figures need no fonts. `extract_glyphs.py` rebuilds it ([licence](scripts/GLYPHS-LICENCE.txt)) |
@@ -29,7 +29,8 @@ The repository GitHub shows as Benjamin Baker's profile. What leaves it is `READ
 
 ## Rules
 
-- A number needs a public source and its scope in the same place. Unknown is not zero: days before a repository existed are blank.
+- A number needs a public source and its scope in the same place. Unknown is not zero.
+- Show, do not explain. A figure reads by its shapes first; words are short labels. Keep prose out of `README.md`.
 - Leave out stars, download counts, streaks and language charts. PyPI downloads of `tokenscope-ai` jump on release days, which looks like mirrors and scanners.
 - Green marks one kind of thing per figure, the one to look at.
 - `verdict` shows fixed output from TokenScope's synthetic demo. How to reproduce it is beside the numbers in `figures.py`.

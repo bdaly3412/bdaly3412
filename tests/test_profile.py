@@ -62,20 +62,19 @@ class Figures(unittest.TestCase):
     def test_same_snapshot_same_bytes(self):
         self.assertEqual(build.outputs(SNAPSHOT), build.outputs(copy.deepcopy(SNAPSHOT)))
 
-    def test_days_before_the_repository_are_blank_not_zero(self):
-        def baseline_ticks(created):
-            svg = figures.releases("dark", False, variant(created=created, merged_by_day={})).svg()
-            return svg.count('stroke="#5e6e63" stroke-width="1"')
-        self.assertEqual(baseline_ticks("2020-01-01"), 42)
-        self.assertEqual(baseline_ticks(SNAPSHOT["as_of"]), 1)
+    def test_one_square_per_merged_pull_request(self):
+        for narrow in (False, True):
+            svg = figures.releases("dark", narrow, variant(merged_total=40, merged_by_others=7)).svg()
+            self.assertEqual(svg.count('fill="#e8ede9"/>'), 33)
+            self.assertEqual(svg.count('fill="#a6ff6b"/>'), 7)
 
 
 class Readme(unittest.TestCase):
     def test_pictures(self):
         blocks = re.findall(r"<picture>.*?</picture>", README, re.S)
-        self.assertEqual(len(blocks), 4)
+        self.assertEqual(len(blocks), 7)
         # Without a block-level tag in front, GitHub's Markdown ends the paragraph at <source> and drops the image.
-        self.assertEqual(len(re.findall(r'^<p><a href="[^"]+"><picture>$', README, re.M)), 4)
+        self.assertEqual(len(re.findall(r'^<p><a href="[^"]+"><picture>$', README, re.M)), 7)
         for block in blocks:
             files = re.findall(r'(?:srcset|src)="([^"]+)"', block)
             # The order matters: see "How the images are chosen" in AGENTS.md.

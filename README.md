@@ -2,25 +2,19 @@
 <source media="(prefers-color-scheme: dark) and (min-width: 920px), (prefers-color-scheme: dark) and (min-width: 600px) and (max-width: 768px)" srcset="assets/masthead-wide-dark.svg">
 <source media="(prefers-color-scheme: dark)" srcset="assets/masthead-narrow-dark.svg">
 <source media="(min-width: 920px), (min-width: 600px) and (max-width: 768px)" srcset="assets/masthead-wide-light.svg">
-<img src="assets/masthead-narrow-light.svg" width="100%" alt="Benjamin Baker. The name is selected text on a page of engineering rules, which begins: a cheaper run that fails the task is not an improvement. Unknown is not zero.">
+<img src="assets/masthead-narrow-light.svg" width="100%" alt="Benjamin Baker. I measure what AI agents cost per successful task.">
 </picture></a></p>
-
-I build developer tools and infrastructure that measure how AI agents use context, recover from failures and complete tasks. The number I work to is **cost per successful task**, with the failed attempts counted.
 
 [benjaminbaker.dev](https://benjaminbaker.dev) · [LinkedIn](https://www.linkedin.com/in/benjamin-daly-2290922a3/) · [PyPI](https://pypi.org/project/tokenscope-ai/) · [Discussions](https://github.com/bdaly3412/tokenscope/discussions)
 
 ## TokenScope
 
-**Performance profiling for AI agents.** TokenScope shows where Claude Code, Codex and Hermes Agent spend their context, ranks what to change, then helps you check the change against tasks that passed.
-
 <p><a href="https://github.com/bdaly3412/tokenscope"><picture>
-<source media="(prefers-color-scheme: dark) and (min-width: 920px), (prefers-color-scheme: dark) and (min-width: 600px) and (max-width: 768px)" srcset="assets/verdict-wide-dark.svg">
-<source media="(prefers-color-scheme: dark)" srcset="assets/verdict-narrow-dark.svg">
-<source media="(min-width: 920px), (min-width: 600px) and (max-width: 768px)" srcset="assets/verdict-wide-light.svg">
-<img src="assets/verdict-narrow-light.svg" width="100%" alt="TokenScope compares one change on its synthetic demo. Before: 7 of 10 tasks passed, at 1,202,222 weighted units per successful task. After: 8 of 10 passed, at 976,153, which looks 19% cheaper. The 90% interval for the difference runs from 1.07 million units cheaper to 0.36 million dearer, so it includes no change. Cost per successful task: unclear. Verdict: no detectable change.">
+<source media="(prefers-color-scheme: dark) and (min-width: 920px), (prefers-color-scheme: dark) and (min-width: 600px) and (max-width: 768px)" srcset="assets/flow-wide-dark.svg">
+<source media="(prefers-color-scheme: dark)" srcset="assets/flow-narrow-dark.svg">
+<source media="(min-width: 920px), (min-width: 600px) and (max-width: 768px)" srcset="assets/flow-wide-light.svg">
+<img src="assets/flow-narrow-light.svg" width="100%" alt="TokenScope reads Claude Code, Codex and Hermes Agent sessions on your own machine. First it shows where the context goes, then it ranks what to change, then it helps you check the change against tasks that passed. No telemetry.">
 </picture></a></p>
-
-A 19% saving over ten tasks can still be noise, so the report says so. This one comes from `main`. Release 0.10.0 does not yet count task outcomes in it. Weighted units are a proxy for relative use, not a price.
 
 ```bash
 uv tool install tokenscope-ai
@@ -28,20 +22,32 @@ tokenscope init
 tokenscope optimise --source all
 ```
 
-It runs locally, sends no telemetry and needs only the Python standard library. What I have measured so far:
+<p><a href="https://github.com/bdaly3412/tokenscope#evidence"><picture>
+<source media="(prefers-color-scheme: dark) and (min-width: 920px), (prefers-color-scheme: dark) and (min-width: 600px) and (max-width: 768px)" srcset="assets/verdict-wide-dark.svg">
+<source media="(prefers-color-scheme: dark)" srcset="assets/verdict-narrow-dark.svg">
+<source media="(min-width: 920px), (min-width: 600px) and (max-width: 768px)" srcset="assets/verdict-wide-light.svg">
+<img src="assets/verdict-narrow-light.svg" width="100%" alt="19% cheaper? Not proven. TokenScope compares one change on its synthetic demo. Before: 7 of 10 tasks passed, at 1,202,222 weighted units per successful task. After: 8 of 10 passed, at 976,153, which looks 19% cheaper. The 90% interval for the difference runs from 1.07 million units cheaper to 0.36 million dearer, so it includes no change and could be luck. Verdict: no detectable change.">
+</picture></a></p>
 
-- It [captured 2,214 of 2,214](https://github.com/bdaly3412/tokenscope/blob/main/docs/pilot-report.md) successful main calls in closed sessions, over three days of my own Hermes use. That was checked against Hermes' records, not provider billing.
-- It [changed median run latency by +0.28%](https://github.com/bdaly3412/tokenscope/blob/main/docs/evidence.md) (95% interval −0.30% to +1.57%), in 240 paired trials on a local synthetic fixture and an idle host. That is not live provider latency.
-- Costing by session and profile [matched 12 of 12 runs](https://github.com/bdaly3412/tokenscope/blob/main/docs/experiment-design.md). Costing by time window matched 5. This was one pilot of four tasks, and the better method is on `main`, not yet released.
+<sub>This verdict report is on <code>main</code>, not yet in release 0.10.0.</sub>
 
-[Repository](https://github.com/bdaly3412/tokenscope) · [Case study](https://benjaminbaker.dev/work/tokenscope) · [What is not established yet](https://github.com/bdaly3412/tokenscope#evidence)
+<p><a href="https://github.com/bdaly3412/tokenscope#evidence"><picture>
+<source media="(prefers-color-scheme: dark) and (min-width: 920px), (prefers-color-scheme: dark) and (min-width: 600px) and (max-width: 768px)" srcset="assets/measured-wide-dark.svg">
+<source media="(prefers-color-scheme: dark)" srcset="assets/measured-narrow-dark.svg">
+<source media="(min-width: 920px), (min-width: 600px) and (max-width: 768px)" srcset="assets/measured-wide-light.svg">
+<img src="assets/measured-narrow-light.svg" width="100%" alt="TokenScope captured 2,214 of 2,214 successful main calls in closed sessions over three days of my own Hermes use, checked against Hermes records. Median run latency changed by +0.28% (95% interval -0.30% to +1.57%) in 240 paired trials on a local synthetic fixture and an idle host. Costing by session and profile matched 12 of 12 runs, against 5 of 12 by time window, in one pilot of four tasks; the better method is not yet released.">
+</picture></a></p>
+
+<sub>Sources: <a href="https://github.com/bdaly3412/tokenscope/blob/main/docs/pilot-report.md">capture</a> · <a href="https://github.com/bdaly3412/tokenscope/blob/main/docs/evidence.md">run time</a> · <a href="https://github.com/bdaly3412/tokenscope/blob/main/docs/experiment-design.md">costing</a></sub>
 
 <p><a href="https://github.com/bdaly3412/tokenscope/releases"><picture>
 <source media="(prefers-color-scheme: dark) and (min-width: 920px), (prefers-color-scheme: dark) and (min-width: 600px) and (max-width: 768px)" srcset="assets/releases-wide-dark.svg">
 <source media="(prefers-color-scheme: dark)" srcset="assets/releases-narrow-dark.svg">
 <source media="(min-width: 920px), (min-width: 600px) and (max-width: 768px)" srcset="assets/releases-wide-light.svg">
-<img src="assets/releases-narrow-light.svg" width="100%" alt="133 merged pull requests, 19 from 8 other people. 11 releases, latest v0.10.0. The chart shows merged pull requests per day up to 30 Dec 2026. Dependency bots are not counted.">
+<img src="assets/releases-narrow-light.svg" width="100%" alt="136 merged pull requests, 19 from 8 other people. 11 releases, latest v0.10.0. One square per merged pull request, up to 30 Dec 2026. Dependency bots are not counted.">
 </picture></a></p>
+
+[Repository](https://github.com/bdaly3412/tokenscope) · [Case study](https://benjaminbaker.dev/work/tokenscope)
 
 ## Agentic AI Control Plane
 
@@ -49,26 +55,26 @@ It runs locally, sends no telemetry and needs only the Python standard library. 
 <source media="(prefers-color-scheme: dark) and (min-width: 920px), (prefers-color-scheme: dark) and (min-width: 600px) and (max-width: 768px)" srcset="assets/recovery-wide-dark.svg">
 <source media="(prefers-color-scheme: dark)" srcset="assets/recovery-narrow-dark.svg">
 <source media="(min-width: 920px), (min-width: 600px) and (max-width: 768px)" srcset="assets/recovery-wide-light.svg">
-<img src="assets/recovery-narrow-light.svg" width="100%" alt="Save the intent, send once, lose the reply, restart, then ask: did the write land? If proof is found, save the result and carry on. If there is no proof, stop and report the outcome as unknown. The request is never sent again.">
+<img src="assets/recovery-narrow-light.svg" width="100%" alt="The control plane saves its intent, then sends the request once. The reply is lost. It checks, without writing, whether the write landed. If it finds proof it carries on. If not, it stops and reports the outcome as unknown. It never sends the request again. In a local pilot all 6 scenarios passed. With resending on recovery added as a deliberate bug, only 1 of 6 passed. One worker and one write operation; not an exactly-once guarantee.">
 </picture></a></p>
 
-A local task runner on PostgreSQL for agents whose actions have side effects. All six scenarios passed in a [local pilot against SeaweedFS](https://github.com/bdaly3412/agentic-ai-control-plane/blob/main/docs/sandbox-pilot.md). Making the worker resend on recovery broke five of them, so the tests can see the bug they exist for. The pilot covers one worker and one write operation. It is not an exactly-once guarantee.
+[Repository](https://github.com/bdaly3412/agentic-ai-control-plane) · [Case study](https://benjaminbaker.dev/work/agentic-ai-control-plane) · [Pilot](https://github.com/bdaly3412/agentic-ai-control-plane/blob/main/docs/sandbox-pilot.md)
 
-[Repository](https://github.com/bdaly3412/agentic-ai-control-plane) · [Case study](https://benjaminbaker.dev/work/agentic-ai-control-plane)
+## Bayframe
 
-**Also:** [Bayframe](https://benjaminbaker.dev/work/bayframe), a garage booking platform where PostgreSQL refuses the double booking. In a local test, 100 concurrent attempts on one slot gave one booking. It is not in production and the source is private.
+<p><a href="https://benjaminbaker.dev/work/bayframe"><picture>
+<source media="(prefers-color-scheme: dark) and (min-width: 920px), (prefers-color-scheme: dark) and (min-width: 600px) and (max-width: 768px)" srcset="assets/bookings-wide-dark.svg">
+<source media="(prefers-color-scheme: dark)" srcset="assets/bookings-narrow-dark.svg">
+<source media="(min-width: 920px), (min-width: 600px) and (max-width: 768px)" srcset="assets/bookings-wide-light.svg">
+<img src="assets/bookings-narrow-light.svg" width="100%" alt="Bayframe, a garage booking platform: in a local test, 100 concurrent attempts on one slot gave one booking. PostgreSQL refuses the double booking. It is not in production and the source is private.">
+</picture></a></p>
 
 ## Open questions
 
-Experiments I have designed but not yet run at a size that could settle them.
+[Batching tool calls](https://github.com/bdaly3412/tokenscope/issues/144) · [Compressing context](https://github.com/bdaly3412/tokenscope/issues/145) · [Focused agents](https://github.com/bdaly3412/tokenscope/issues/146)
 
-- [Does batching tool calls](https://github.com/bdaly3412/tokenscope/issues/144) lower cost without lowering quality? A [36-attempt pilot](https://github.com/bdaly3412/tokenscope/blob/main/docs/round-trips.md#a-pilot-with-a-real-model) found no detectable saving and was too small to rule one out.
-- [Does compressing context](https://github.com/bdaly3412/tokenscope/issues/145) still pay once you count the compression and the cache it rebuilds?
-- [Do focused agents](https://github.com/bdaly3412/tokenscope/issues/146), with fewer tools and instructions, match broad ones for less?
-
-If you have run something like these, [tell me what you found](https://github.com/bdaly3412/tokenscope/discussions).
-
-## Upstream
+<details>
+<summary><b>Upstream work</b></summary>
 
 <!-- upstream:start -->
 - [NousResearch/hermes-agent#169618](https://github.com/NousResearch/hermes-agent/pull/169618) feat\(plugin-catalog\)\: add TokenScope (merged pull request)
@@ -79,4 +85,6 @@ If you have run something like these, [tell me what you found](https://github.co
 
 [All of my pull requests elsewhere](https://github.com/search?q=author%3Abdaly3412+-user%3Abdaly3412&type=pullrequests)
 
-<sub>The figures are drawn by [scripts in this repository](AGENTS.md). Merges, releases and upstream work refresh twice a week.</sub>
+</details>
+
+<sub>Figures are drawn by <a href="AGENTS.md">scripts in this repository</a>.</sub>
