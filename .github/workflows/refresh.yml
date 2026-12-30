@@ -1,0 +1,34 @@
+name: Refresh figures
+
+on:
+  schedule:
+    - cron: "17 6 * * 1,4" # Monday and Thursday, 06:17 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: refresh
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write # to commit the figures here; the token reaches no other repository
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read public data and redraw
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # only raises the API rate limit
+        run: python3 scripts/build.py fetch
+      - run: python3 -m unittest discover -s tests
+      - name: Commit if anything changed
+        run: |
+          git add README.md assets data
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh figures"
+          git push
