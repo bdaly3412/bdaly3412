@@ -44,7 +44,7 @@ tokenscope optimise --source all
 <source media="(prefers-color-scheme: dark) and (min-width: 920px), (prefers-color-scheme: dark) and (min-width: 600px) and (max-width: 768px)" srcset="assets/releases-wide-dark.svg">
 <source media="(prefers-color-scheme: dark)" srcset="assets/releases-narrow-dark.svg">
 <source media="(min-width: 920px), (min-width: 600px) and (max-width: 768px)" srcset="assets/releases-wide-light.svg">
-<img src="assets/releases-narrow-light.svg" width="100%" alt="136 merged pull requests, 19 from 8 other people. 11 releases, latest v0.10.0. One square per merged pull request, up to 30 Dec 2026. Dependency bots are not counted.">
+<img src="assets/releases-narrow-light.svg" width="100%" alt="161 merged pull requests, 19 from 8 other people. 11 releases, latest v0.10.0. One square per merged pull request, up to 31 Dec 2026. Dependency bots are not counted.">
 </picture></a></p>
 
 [Repository](https://github.com/bdaly3412/tokenscope) · [Case study](https://benjaminbaker.dev/work/tokenscope)

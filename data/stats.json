@@ -1,8 +1,8 @@
 {
- "as_of": "2026-12-30",
+ "as_of": "2026-12-31",
  "tokenscope": {
   "created": "2026-12-01",
-  "merged_total": 136,
+  "merged_total": 161,
   "merged_by_others": 19,
   "other_authors": 8,
   "merged_by_day": {
@@ -87,8 +87,12 @@
     2
    ],
    "2026-12-30": [
-    22,
+    23,
     6
+   ],
+   "2026-12-31": [
+    24,
+    0
    ]
   },
   "releases": [
